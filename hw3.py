@@ -240,17 +240,20 @@ def viterbi(Y_start, Y_pred):
     T = Y_pred.shape[1]
     V = numpy.empty((n, T))
     BP = numpy.empty((n, T), dtype=numpy.intp)
-    V[0, :] = Y_start[0, :]
+    if Y_start.ndim == 1:
+        V[0, :] = Y_start
+    else:
+        V[0, :] = Y_start[0, :]
     for i in range(1, n):
         for t in range(T):
             scores = V[i - 1, :] + Y_pred[i - 1, :, t]
             BP[i, t] = numpy.argmax(scores)
             V[i, t] = scores[BP[i, t]]
     path = []
-    last = numpy.argmax(V[n - 1, :])
+    last = int(numpy.argmax(V[n - 1, :]))
     path.append(last)
     for i in range(n - 2, -1, -1):
-        last = BP[i + 1, last]
+        last = int(BP[i + 1, last])
         path.append(last)
     path.reverse()
     return path
